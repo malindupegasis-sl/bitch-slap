@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+    <!--
+      PRIVACY: this policy blocks every other origin. Do NOT loosen it (see CLAUDE.md).
+      'wasm-unsafe-eval' + worker-src are for the bundled MediaPipe WASM in Phase 2.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#1a1033" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" href="data:," />
+    <title>BITCH SLAP</title>
+  </head>
+  <body>
+    <div id="stage"></div>
+    <div id="logo" aria-hidden="true">BITCH<br />SLAP</div>
+    <div id="controls" role="group" aria-label="Slaps"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
