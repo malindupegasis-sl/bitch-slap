@@ -10,10 +10,10 @@ Each phase ships via a PR into `main` and is verified on the live site before th
 - Slap state machine (idle, windup, contact, hitstop, reaction, recovery) with input queueing.
 
 **Done when**
-- [ ] Live at https://malindupegasis-sl.github.io/bitch-slap/ and checked on the live link.
-- [ ] Vitest state-machine tests pass (including queueing).
-- [ ] Playwright in Chromium and WebKit at 390px wide, portrait and landscape: page loads, tapping the button triggers the slap, no console errors, no other-origin requests, draw calls < 15.
-- [ ] List of what needs a real iPhone to check.
+- [x] Live at https://malindupegasis-sl.github.io/bitch-slap/ and checked on the live link.
+- [x] Vitest state-machine tests pass (including queueing).
+- [x] Playwright in Chromium and WebKit at 390px wide, portrait and landscape: page loads, tapping the button triggers the slap, no console errors, no other-origin requests, draw calls < 15.
+- [x] List of what needs a real iPhone to check.
 
 ## Phase 2 — Photo upload and face mapping
 - Pick/take a photo on device; in-browser face detection (MediaPipe WASM + model bundled in repo).

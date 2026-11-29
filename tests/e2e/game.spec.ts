@@ -2,6 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 
 /** Collect console errors, page errors and any request to another origin. */
 function watch(page: Page) {
+  const own = new URL(String(test.info().project.use.baseURL)).host;
   const errors: string[] = [];
   const foreign: string[] = [];
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
@@ -9,7 +10,7 @@ function watch(page: Page) {
   page.on('request', (r) => {
     const u = new URL(r.url());
     if (u.protocol === 'data:' || u.protocol === 'blob:') return;
-    if (u.hostname !== 'localhost' && u.hostname !== '127.0.0.1') foreign.push(r.url());
+    if (u.host !== own) foreign.push(r.url());
   });
   return { errors, foreign };
 }

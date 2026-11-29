@@ -1,6 +1,6 @@
 # PROGRESS — Phase 1
 
-Branch: `claude/phase-1`
+Branch: `claude/phase-1` (merged), follow-up `claude/phase-1-followup`
 
 - [x] Initial commit on main (README, .gitignore)
 - [x] CLAUDE.md, PLAN.md, PROGRESS.md
@@ -17,5 +17,12 @@ Branch: `claude/phase-1`
 - [x] platform: resize/rotation, visibility pause, debug overlay
 - [x] Playwright: load, slap, no console errors, no other origins, draw calls < 15 (390px portrait + landscape)
 - [x] CI workflow (PR) + deploy workflow (main)
-- [ ] PR opened (https://github.com/malindupegasis-sl/bitch-slap/pull/1), CI green, merged
-- [ ] Live site verified
+- [x] PR opened (https://github.com/malindupegasis-sl/bitch-slap/pull/1), CI green, merged
+- [x] Live site verified: 38/38 Playwright checks pass against the live URL (Chromium + WebKit, 390px portrait + landscape); draw calls max 1
+
+Notes for the next session:
+- First deploy failed until Pages was (re)enabled in Settings → Pages → Source: GitHub Actions.
+- `npm run e2e:live` runs the e2e suite against the deployed site.
+- Locally, WebKit lives in /home/user/pw-webkit (not committed); CI installs it itself.
+
+# Phase 1 status: DONE. Waiting for the user's phone test before Phase 2.
