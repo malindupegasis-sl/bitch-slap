@@ -17,5 +17,5 @@ Branch: `claude/phase-1`
 - [x] platform: resize/rotation, visibility pause, debug overlay
 - [x] Playwright: load, slap, no console errors, no other origins, draw calls < 15 (390px portrait + landscape)
 - [x] CI workflow (PR) + deploy workflow (main)
-- [ ] PR opened, CI green, merged
+- [ ] PR opened (https://github.com/malindupegasis-sl/bitch-slap/pull/1), CI green, merged
 - [ ] Live site verified
