@@ -20,10 +20,10 @@ Each phase ships via a PR into `main` and is verified on the live site before th
 - Map the face onto Kevin's head as a deformable mesh (cheek wobble).
 
 **Done when**
-- [ ] Photo never leaves the device: no-other-origins test passes; no network requests carry image data; nothing persisted.
-- [ ] Model and WASM served from our origin; CSP unchanged.
-- [ ] Face lands on the head and wobbles on impact; works in portrait and landscape.
-- [ ] Graceful fallback when no face is found.
+- [x] Photo never leaves the device: no-other-origins test passes; no network requests carry image data; nothing persisted.
+- [x] Model and WASM served from our origin; CSP unchanged.
+- [x] Face lands on the head and wobbles on impact; works in portrait and landscape.
+- [x] Graceful fallback when no face is found.
 
 ## Phase 3 — Rest of the core four, juice and sound
 - Karate Chop, Backhand of Disapproval, Windmill as new slap definitions.

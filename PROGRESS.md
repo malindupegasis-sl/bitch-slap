@@ -40,8 +40,8 @@ Branch: `claude/phase-2`
 - [x] render: photo face MeshPlane (batched), Kevin re-tinted head/ears/neck/hands, quiff layer above face
 - [x] Wet Lettuce on photo: cheek ripple from impact, droop, slow-blink overlay at eye landmarks
 - [x] Playwright: upload → face → slap, group switch, manual crop, Skip, New face, no requests after photo, no storage, draw calls
-- [~] Screenshots sent (front light, front dark, group+switcher, side angle, manual crop; rest + contact) — wait for OK
-- [ ] PR, CI green, merge, deploy, e2e:live
+- [x] Screenshots sent (front light, front dark, group+switcher, side angle, manual crop; rest + contact) — wait for OK
+- [x] PR (https://github.com/malindupegasis-sl/bitch-slap/pull/3), CI green, merged, deployed; `npm run e2e:live` 62 passed (2 skipped: Chromium-only perf test on WebKit)
 
 Phase 2 notes:
 - Detector loads on the Upload tap (all same-origin). e2e proves choosing the photo triggers zero requests once warm-up is done; picking sooner shows "Warming up the slap…".
@@ -51,4 +51,6 @@ Phase 2 notes:
 - Group photos: short-range detector misses small faces, so a second pass scans overlapping tiles (≤12) when no/only small faces are found. 2009 class photo: 14/14 faces.
 - Skin tint: per-channel median of cheek pixels after the toon pass, 25% brightest/darkest dropped; shades made by scaling brightness (keeps hue on dark skin).
 - Manual crops sit at 0.8 scale so the circle (which includes background) stays inside the head.
-- STATUS: screenshots sent, waiting for the user's OK before merging.
+- Live download on first Upload: wasm 4.2 MB gzipped (14.7 MB raw) + model 3.8 MB.
+
+# Phase 2 status: DONE. Waiting for the user's iPhone test before Phase 3.
