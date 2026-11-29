@@ -5,9 +5,9 @@ Branch: `claude/phase-1`
 - [x] Initial commit on main (README, .gitignore)
 - [x] CLAUDE.md, PLAN.md, PROGRESS.md
 - [ ] Vite + TS + PixiJS scaffold, base `/bitch-slap/`, CSP
-- [ ] core: types, spring, slap state machine + input queue
-- [ ] Vitest tests for state machine, queue, spring
-- [ ] slaps: Wet Lettuce definition + coming-soon stubs + registry
+- [x] core: types, spring, slap state machine + input queue
+- [x] Vitest tests for state machine, queue, spring
+- [x] slaps: Wet Lettuce definition + coming-soon stubs + registry
 - [ ] render: ring, ropes, lights, crowd (baked)
 - [ ] render: Kevin rig (baked parts), idle breathing + blinking, expressions
 - [ ] render: first-person right arm + Wet Lettuce wind-up
