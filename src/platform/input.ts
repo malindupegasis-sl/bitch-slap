@@ -85,6 +85,11 @@ export function lockPageGestures(): void {
     document.addEventListener(t, (e) => e.preventDefault(), { passive: false });
   }
   // rubber-band scroll; touchmove never cancels a tap's pointerdown
-  document.addEventListener('touchmove', (e) => { if (e.touches.length > 1 || e.cancelable) e.preventDefault(); }, { passive: false });
+  // (elements marked data-scroll, like the face strip, may still scroll sideways)
+  document.addEventListener('touchmove', (e) => {
+    const t = e.target as Element | null;
+    if (e.touches.length === 1 && t?.closest?.('[data-scroll]')) return;
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
   document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
 }

@@ -144,8 +144,10 @@ describe('skin sampling', () => {
   });
   it('shades keep the hue of dark skin (no greying)', () => {
     const base = { r: 92, g: 58, b: 40 };
-    const { dark, mid } = skinShades(base);
+    const { dark, mid, light } = skinShades(base);
     expect(mid).toEqual(base);
+    expect(light.r / light.g).toBeCloseTo(base.r / base.g, 1);
+    expect(light.r).toBeGreaterThan(base.r);
     // ratios preserved within rounding
     expect(dark.r / dark.g).toBeCloseTo(base.r / base.g, 1);
     expect(dark.r).toBeLessThan(base.r);
@@ -194,5 +196,44 @@ describe('bundled MediaPipe files', () => {
     for (const f of ['vision_wasm_internal.js', 'vision_wasm_internal.wasm']) {
       expect(h(`public/mediapipe/wasm/${f}`)).toBe(h(`node_modules/@mediapipe/tasks-vision/wasm/${f}`));
     }
+  });
+});
+
+import { tileGrid, iou, dedupe, needsTiling } from '../../src/core/faceChoice';
+
+describe('group photo tiling', () => {
+  it('tiles cover the whole image with overlap', () => {
+    const W = 1024, H = 422;
+    const tiles = tileGrid(W, H, 240);
+    expect(tiles.length).toBeGreaterThan(1);
+    expect(tiles.length).toBeLessThanOrEqual(12);
+    // every pixel column/row is inside some tile
+    for (let x = 0; x < W; x += 7) expect(tiles.some((t) => x >= t.x && x < t.x + t.size)).toBe(true);
+    for (let y = 0; y < H; y += 7) expect(tiles.some((t) => y >= t.y && y < t.y + t.size)).toBe(true);
+    for (const t of tiles) { expect(t.x + t.size).toBeLessThanOrEqual(W); expect(t.y + t.size).toBeLessThanOrEqual(H); }
+  });
+  it('grows tiles to respect the tile cap', () => {
+    expect(tileGrid(4000, 3000, 100, 0.3, 12).length).toBeLessThanOrEqual(12);
+  });
+  it('dedupe keeps the larger of overlapping detections', () => {
+    const a = { x: 0, y: 0, w: 100, h: 100 }, b = { x: 10, y: 10, w: 80, h: 80 }, c = { x: 300, y: 0, w: 50, h: 50 };
+    expect(iou(a, b)).toBeCloseTo(0.64);
+    expect(dedupe([b, a, c])).toEqual([1, 2]);
+  });
+  it('only tiles when faces are missing or small', () => {
+    expect(needsTiling([], 1024, 768)).toBe(true);
+    expect(needsTiling([{ x: 0, y: 0, w: 60, h: 70 }], 1024, 768)).toBe(true);
+    expect(needsTiling([{ x: 0, y: 0, w: 400, h: 450 }], 1024, 768)).toBe(false);
+    expect(needsTiling([], 300, 300)).toBe(false);
+  });
+});
+
+import { existsSync, readdirSync as ls } from 'node:fs';
+describe('fixtures never ship', () => {
+  it('dist/ contains no test fixture files (when built)', () => {
+    if (!existsSync('dist')) return;
+    const fixtures = new Set(ls('tests/fixtures'));
+    const walk = (dir: string): string[] => ls(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${dir}/${e.name}`) : [e.name]));
+    expect(walk('dist').filter((f) => fixtures.has(f))).toEqual([]);
   });
 });

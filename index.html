@@ -27,9 +27,11 @@
 
     <!-- play HUD -->
     <div id="hud">
-      <div id="hud-faces" role="group" aria-label="Faces in the photo" hidden></div>
-      <button type="button" id="btn-adjust" class="hud-btn" hidden aria-label="Adjust face">✂️</button>
-      <button type="button" id="btn-newface" class="hud-btn">New face</button>
+      <div class="hud-row">
+        <button type="button" id="btn-adjust" class="hud-btn" hidden aria-label="Adjust face">✂️</button>
+        <button type="button" id="btn-newface" class="hud-btn">New face</button>
+      </div>
+      <div id="hud-faces" role="group" aria-label="Faces in the photo" data-scroll hidden></div>
     </div>
 
     <!-- start -->

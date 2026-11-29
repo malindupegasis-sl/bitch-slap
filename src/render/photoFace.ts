@@ -1,5 +1,5 @@
 import { Container, MeshPlane, Sprite } from 'pixi.js';
-import { alignToHead, apply, angleOf, scaleOf, type Similarity } from '../core/faceAlign';
+import { alignToHead, apply, angleOf, scaleOf, CROP_SCALE, type Similarity } from '../core/faceAlign';
 import type { Pt } from '../core/faceChoice';
 import type { PhotoFaceReaction } from '../core/types';
 import { Spring, SpringStepper } from '../core/spring';
@@ -33,7 +33,7 @@ export class PhotoFace {
   private lidOpen = 1;
 
   constructor(face: PreparedFace, lid: Baked) {
-    this.T = alignToHead(face.anchors);
+    this.T = alignToHead(face.anchors, face.source === 'crop' ? CROP_SCALE : 1);
     const tex = canvasTexture(face.canvas);
     this.mesh = new MeshPlane({ texture: tex, verticesX: GRID, verticesY: GRID });
     this.mesh.autoResize = false;

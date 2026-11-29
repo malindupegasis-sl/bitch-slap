@@ -120,6 +120,9 @@ export const HEAD_TARGET = {
   mouth: { x: 0, y: 104 },
 };
 
+/** A manual crop is a whole circle (background included), so it sits smaller to stay inside the head. */
+export const CROP_SCALE = 0.8;
+
 /** Max stretch we allow when straightening a turned face. */
 export const MAX_ANISOTROPY = 1.6;
 
@@ -127,9 +130,10 @@ export const MAX_ANISOTROPY = 1.6;
  * Map the photo onto the head. An exact affine through eyes + mouth straightens turned (side-angle)
  * faces; if that would distort more than MAX_ANISOTROPY, back off towards a plain similarity.
  */
-export function alignToHead(a: Anchors): Affine {
+export function alignToHead(a: Anchors, scale = 1): Affine {
   const src = [a.eyeL, a.eyeR, a.mouth];
-  const dst = [HEAD_TARGET.eyeL, HEAD_TARGET.eyeR, HEAD_TARGET.mouth];
+  const sc = (p: Pt): Pt => ({ x: p.x * scale, y: p.y * scale + (1 - scale) * 20 });
+  const dst = [sc(HEAD_TARGET.eyeL), sc(HEAD_TARGET.eyeR), sc(HEAD_TARGET.mouth)];
   const S = fitSimilarity(src, dst);
   const A = fitAffine3(src, dst);
   if (!A) return S;

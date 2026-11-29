@@ -12,7 +12,7 @@ function median(xs: number[]): number {
  * The actual cheek colour: drop the brightest and darkest `trim` fraction (highlights, shadows,
  * stray hair/background), then take the per-channel median of what's left. No bucketing.
  */
-export function sampleSkin(samples: readonly RGB[], trim = 0.2): RGB | null {
+export function sampleSkin(samples: readonly RGB[], trim = 0.25): RGB | null {
   if (!samples.length) return null;
   const sorted = [...samples].sort((a, b) => luma(a) - luma(b));
   const cut = Math.floor(sorted.length * trim);
@@ -31,14 +31,13 @@ function shade(c: RGB, k: number): RGB {
   return { r: f(c.r), g: f(c.g), b: f(c.b) };
 }
 
-/** Lighten towards a warm white by t (0..1) — used for the highlight. */
-function lighten(c: RGB, t: number): RGB {
-  return { r: Math.round(c.r + (255 - c.r) * t), g: Math.round(c.g + (244 - c.g) * t), b: Math.round(c.b + (232 - c.b) * t) };
-}
-
 export const toCss = (c: RGB) => `rgb(${c.r},${c.g},${c.b})`;
 
-/** Highlight / base / shadow for the toy shading, all derived from the one sampled colour. */
+/**
+ * Highlight / base / shadow for the toy shading, all derived from the one sampled colour by scaling
+ * its brightness. Scaling (rather than mixing towards white or grey) keeps the hue, so deep skin
+ * stays rich instead of turning ashy or orange.
+ */
 export function skinShades(base: RGB): { light: RGB; mid: RGB; dark: RGB } {
-  return { light: lighten(base, 0.22), mid: base, dark: shade(base, 0.74) };
+  return { light: shade(base, 1.12), mid: base, dark: shade(base, 0.8) };
 }

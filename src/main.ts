@@ -33,6 +33,8 @@ declare global {
       cropCircle: () => Circle;
       setCropCircle: (c: Circle) => void;
       detectorReady: () => boolean;
+      /** tests/screenshots: hold the current frame */
+      freeze: (on: boolean) => void;
     };
   }
 }
@@ -112,6 +114,7 @@ async function boot() {
     cropCircle: () => flow.cropCircle(),
     setCropCircle: (c) => flow.setCropCircle(c),
     detectorReady,
+    freeze: (on) => (on ? app.ticker.stop() : app.ticker.start()),
   };
 }
 

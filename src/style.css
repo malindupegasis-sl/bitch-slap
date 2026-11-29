@@ -249,10 +249,12 @@ body:not([data-screen='play']) #hud { display: none; }
   top: calc(var(--safe-t) + 8px);
   right: calc(var(--safe-r) + 8px);
   display: flex;
-  align-items: flex-start;
+  flex-direction: column;
+  align-items: flex-end;
   gap: 8px;
   z-index: 4;
 }
+.hud-row { display: flex; gap: 8px; }
 .hud-btn {
   border: 0;
   border-radius: 999px;
@@ -264,7 +266,18 @@ body:not([data-screen='play']) #hud { display: none; }
   border: 2px solid #ffcf33;
 }
 #btn-adjust { padding: 7px 10px; font-size: 15px; }
-#hud-faces { display: flex; gap: 6px; }
+#hud-faces {
+  display: flex;
+  gap: 6px;
+  max-width: calc(100vw - var(--safe-l) - var(--safe-r) - 90px);
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-x;
+  scrollbar-width: none;
+  padding: 3px;
+}
+#hud-faces::-webkit-scrollbar { display: none; }
+.face-thumb { flex: 0 0 auto; }
 #hud-faces[hidden] { display: none; }
 .face-thumb {
   width: 40px; height: 40px; padding: 0; border-radius: 50%;

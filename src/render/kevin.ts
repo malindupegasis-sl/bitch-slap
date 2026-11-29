@@ -276,7 +276,7 @@ function drawBody(ctx: CanvasRenderingContext2D, pal: SkinPalette) {
 function drawLid(pal: SkinPalette) {
   return (ctx: CanvasRenderingContext2D) => {
     const g = ctx.createLinearGradient(0, -30, 0, 30);
-    g.addColorStop(0, pal.light); g.addColorStop(0.6, pal.mid); g.addColorStop(1, pal.dark);
+    g.addColorStop(0, pal.mid); g.addColorStop(0.7, pal.mid); g.addColorStop(1, pal.dark);
     ctx.fillStyle = g;
     ctx.beginPath(); ctx.ellipse(0, 0, 50, 30, 0, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = 'rgba(40,22,16,0.85)'; ctx.lineWidth = 6; ctx.lineCap = 'round';
