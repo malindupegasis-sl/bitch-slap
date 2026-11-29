@@ -5,6 +5,8 @@ const portrait = { width: 390, height: 844 };
 const landscape = { width: 844, height: 390 };
 
 // WebKit runs locally only when PW_WEBKIT=1 (or always in CI).
+// E2E_BASE_URL=https://… runs the same checks against a deployed site (no local server).
+const remote = process.env.E2E_BASE_URL;
 const withWebkit = !!process.env.CI || process.env.PW_WEBKIT === '1';
 
 export default defineConfig({
@@ -14,7 +16,7 @@ export default defineConfig({
   workers: process.env.CI ? 2 : 3,
   reporter: process.env.CI ? [['list'], ['github']] : 'list',
   use: {
-    baseURL: `http://localhost:${PORT}/bitch-slap/`,
+    baseURL: remote ?? `http://localhost:${PORT}/bitch-slap/`,
     trace: 'off',
     hasTouch: true,
   },
@@ -30,7 +32,7 @@ export default defineConfig({
         ]
       : []),
   ],
-  webServer: {
+  webServer: remote ? undefined : {
     command: `npx vite preview --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}/bitch-slap/`,
     reuseExistingServer: !process.env.CI,
