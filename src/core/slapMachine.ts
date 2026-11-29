@@ -68,18 +68,22 @@ export class SlapMachine {
   }
 
   update(dtMs: number): SlapEvent[] {
-    if (this.state !== 'idle') {
+    if (!this.isIdle()) {
       this.elapsed += Math.max(0, dtMs);
       let guard = 0;
-      while (this.state !== 'idle' && this.elapsed >= this.duration() && guard++ < 16) {
+      while (!this.isIdle() && this.elapsed >= this.duration() && guard++ < 16) {
         const over = this.elapsed - this.duration();
         this.advance();
-        this.elapsed = this.state === 'idle' ? 0 : this.elapsed + over;
+        this.elapsed = this.isIdle() ? 0 : this.elapsed + over;
       }
     }
     const out = this.pending;
     this.pending = [];
     return out;
+  }
+
+  isIdle(): boolean {
+    return this.state === 'idle';
   }
 
   private start(slap: SlapDefinition): void {

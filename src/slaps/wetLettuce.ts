@@ -40,12 +40,12 @@ export const wetLettuce: SlapDefinition = {
   caption: { text: '...was that it?', delayMs: 750, holdMs: 1600, style: 'deadpan' },
 
   arm: {
-    // pulled back and up to the right, wrist dangling
-    windup: { x: 600, y: 880, angle: 0.42, wrist: 0.9, scale: 1.04 },
+    // lazily lifted on the right, wrist dangling
+    windup: { x: 330, y: 990, angle: -0.14, wrist: 0.55, scale: 1.0 },
     // barely reaches the cheek
-    contact: { x: 430, y: 800, angle: -0.34, wrist: -0.15, scale: 0.94 },
+    contact: { x: 430, y: 750, angle: -0.4, wrist: -0.22, scale: 0.95 },
     // limp droop after contact
-    follow: { x: 420, y: 860, angle: -0.28, wrist: 0.75, scale: 0.95 },
+    follow: { x: 450, y: 800, angle: -0.34, wrist: 0.85, scale: 0.96 },
     wristSpring: { stiffness: 55, damping: 3.5 },
     windupWobble: { amplitude: 0.55, hz: 3.2 },
   },

@@ -58,3 +58,11 @@ Each slap is ONE file in `src/slaps/` exporting a `SlapDefinition` (see `src/cor
 ## Workflow
 - Each phase: branch → PR into `main` → CI green → merge → verify the live site → STOP and give the user a short phone-test list.
 - Keep PROGRESS.md current and commit often.
+
+## Commands
+- `npm run dev` — local dev server
+- `npm test` — Vitest unit tests (state machine, queue, springs)
+- `npm run build` — type-check + production build into `dist/`
+- `npm run e2e` — Playwright (Chromium locally; add `PW_WEBKIT=1` for WebKit; CI always runs both). Uses `vite preview`, so build first.
+- Test hook: `window.__BS__` (state, history, impacts, expression, drawCalls, running). Keep it — the e2e tests depend on it.
+- Headless browsers render WebGL in software, so e2e runs at 1× pixel density. Frame-rate numbers from CI are not real-device numbers.

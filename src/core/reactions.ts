@@ -4,7 +4,7 @@ import type { HeadReactionPreset } from './types';
 export const REACTIONS: Record<string, HeadReactionPreset> = {
   /** Barely moves. Just... disappointed. */
   disappointed: {
-    impulse: { x: 260, y: 0, rotation: 0.9, squash: 0.25 },
+    impulse: { x: 120, y: 0, rotation: 0.3, squash: 0.3 },
     offsetSpring: { stiffness: 140, damping: 16 },
     rotationSpring: { stiffness: 120, damping: 14 },
     squashSpring: { stiffness: 260, damping: 14 },
@@ -15,7 +15,7 @@ export const REACTIONS: Record<string, HeadReactionPreset> = {
   },
   /** Placeholder for Phase 3: a proper snap. */
   snap: {
-    impulse: { x: 2400, y: -200, rotation: 9, squash: 2.2 },
+    impulse: { x: 2400, y: -200, rotation: 4, squash: 2.2 },
     offsetSpring: { stiffness: 90, damping: 7 },
     rotationSpring: { stiffness: 80, damping: 6 },
     squashSpring: { stiffness: 300, damping: 9 },
