@@ -10,6 +10,7 @@ test('frame rate under 4x CPU throttle (Chromium only)', async ({ page, browserN
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   await page.goto('./');
   await page.waitForFunction(() => window.__BS__?.ready === true);
+  await page.locator('#btn-skip').tap();
   await page.waitForTimeout(500);
   const before = await page.evaluate(() => window.__BS__!.drawCalls().frames);
   const t0 = Date.now();

@@ -26,3 +26,29 @@ Notes for the next session:
 - Locally, WebKit lives in /home/user/pw-webkit (not committed); CI installs it itself.
 
 # Phase 1 status: DONE. Waiting for the user's phone test before Phase 2.
+
+
+# PROGRESS — Phase 2 (photo upload + face mapping)
+
+Branch: `claude/phase-2`
+
+- [x] Test fixtures: PD/CC0 portraits (NASA etc.), light→dark skin, group, side angle, no-face; tests/fixtures/LICENSES.md
+- [x] MediaPipe wasm + face_landmarker.task in public/mediapipe/ with licence; loader works under CSP
+- [x] core: downscale, faceChoice, crop limits, faceAlign, skin (median, highlights/shadows rejected) + unit tests
+- [x] privacy: photo pick/decode/downscale, lazy detector (load on Upload tap), face prep (crop, toon pass that keeps dark skin rich, feather), memory-only
+- [x] UI: start screen (Upload / Skip), "warming up the slap…" loader, face picker for groups, manual crop (drag/pinch/wheel), New face button
+- [x] render: photo face MeshPlane (batched), Kevin re-tinted head/ears/neck/hands, quiff layer above face
+- [x] Wet Lettuce on photo: cheek ripple from impact, droop, slow-blink overlay at eye landmarks
+- [x] Playwright: upload → face → slap, group switch, manual crop, Skip, New face, no requests after photo, no storage, draw calls
+- [~] Screenshots sent (front light, front dark, group+switcher, side angle, manual crop; rest + contact) — wait for OK
+- [ ] PR, CI green, merge, deploy, e2e:live
+
+Phase 2 notes:
+- Detector loads on the Upload tap (all same-origin). e2e proves choosing the photo triggers zero requests once warm-up is done; picking sooner shows "Warming up the slap…".
+- Feeding MediaPipe a blob: wasm URL would need `blob:` in connect-src — rejected, CSP stays as is.
+- Photo face = MeshPlane with geometry.batchMode='batch' → photo mode still renders in 1 draw call.
+- Wikimedia API is heavily rate-limited from the cloud container's shared IP; fetch fixtures slowly (see tests/fixtures/LICENSES.md for sources).
+- Group photos: short-range detector misses small faces, so a second pass scans overlapping tiles (≤12) when no/only small faces are found. 2009 class photo: 14/14 faces.
+- Skin tint: per-channel median of cheek pixels after the toon pass, 25% brightest/darkest dropped; shades made by scaling brightness (keeps hue on dark skin).
+- Manual crops sit at 0.8 scale so the circle (which includes background) stays inside the head.
+- STATUS: screenshots sent, waiting for the user's OK before merging.

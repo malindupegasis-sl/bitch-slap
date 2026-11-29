@@ -12,6 +12,8 @@ export const REACTIONS: Record<string, HeadReactionPreset> = {
     expressionHoldMs: 1700,
     slowBlinkAtMs: 650,
     cheekMark: 0.18,
+    // a feeble wobble spreads across the cheek, then everything sags
+    photo: { ripple: { amplitude: 15, wavelength: 64, speed: 280, decayMs: 1000 }, droop: 15 },
   },
   /** Placeholder for Phase 3: a proper snap. */
   snap: {
@@ -22,5 +24,6 @@ export const REACTIONS: Record<string, HeadReactionPreset> = {
     expression: 'ow',
     expressionHoldMs: 1200,
     cheekMark: 0.7,
+    photo: { ripple: { amplitude: 26, wavelength: 90, speed: 520, decayMs: 700 }, droop: 4 },
   },
 };

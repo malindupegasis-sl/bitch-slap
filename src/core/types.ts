@@ -61,6 +61,15 @@ export interface HeadReactionPreset {
   slowBlinkAtMs?: number;
   /** Opacity of the cheek mark left behind (0 = none). */
   cheekMark: number;
+  /** Extra deformation for photo faces (mesh). */
+  photo?: PhotoFaceReaction;
+}
+
+export interface PhotoFaceReaction {
+  /** Radial ripple spreading out from the impact point on the cheek (head units). */
+  ripple: { amplitude: number; wavelength: number; speed: number; decayMs: number };
+  /** How far cheeks and mouth corners sag while the expression holds (head units). */
+  droop: number;
 }
 
 export interface CameraShake {

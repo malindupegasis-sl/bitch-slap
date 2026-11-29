@@ -19,6 +19,10 @@ async function load(page: Page) {
   await page.goto('./');
   await page.waitForFunction(() => window.__BS__?.ready === true, null, { timeout: 15_000 });
   await expect(page.locator('#stage canvas')).toBeVisible();
+  // Phase 2: the start screen comes first; these tests slap Kevin
+  await expect(page.locator('#screen-start')).toBeVisible();
+  await page.locator('#btn-skip').tap();
+  await page.waitForFunction(() => window.__BS__!.screen() === 'play');
 }
 
 const SEQUENCE = ['windup', 'contact', 'hitstop', 'reaction', 'recovery', 'idle'];

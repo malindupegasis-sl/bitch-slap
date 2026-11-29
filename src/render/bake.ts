@@ -1,4 +1,4 @@
-import { Sprite, Texture } from 'pixi.js';
+import { CanvasSource, Sprite, Texture } from 'pixi.js';
 
 /**
  * Bake a drawing into a texture ONCE. Everything on screen is a sprite made from one of these;
@@ -27,8 +27,7 @@ export function bake(bounds: Bounds, res: number, draw: (ctx: CanvasRenderingCon
   ctx.scale(res, res);
   ctx.translate(-bounds.x, -bounds.y);
   draw(ctx);
-  const texture = Texture.from(canvas);
-  texture.source.autoGenerateMipmaps = false;
+  const texture = canvasTexture(canvas);
   return { texture, res, ax: -bounds.x / bounds.w, ay: -bounds.y / bounds.h };
 }
 
@@ -76,4 +75,20 @@ export function toyGradient(ctx: CanvasRenderingContext2D, cx: number, cy: numbe
   g.addColorStop(0.55, mid);
   g.addColorStop(1, dark);
   return g;
+}
+
+/**
+ * A texture from a canvas that is NOT put in Pixi's global cache, so destroying it really frees
+ * the GPU copy and the canvas (important for photo textures — see src/privacy).
+ */
+export function canvasTexture(canvas: HTMLCanvasElement): Texture {
+  return new Texture({ source: new CanvasSource({ resource: canvas, autoGenerateMipmaps: false }) });
+}
+
+/** Destroy a baked texture and blank its canvas. */
+export function destroyBaked(b: Baked | null | undefined): void {
+  if (!b) return;
+  const res = b.texture.source.resource as HTMLCanvasElement | undefined;
+  b.texture.destroy(true);
+  if (res && 'width' in res) { res.width = 0; res.height = 0; }
 }
