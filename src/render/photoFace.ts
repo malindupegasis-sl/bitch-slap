@@ -45,11 +45,13 @@ export class PhotoFace {
     this.droopW = new Float32Array(n);
     const { crop } = face;
     const A = face.anchors;
+    // cheeks sag, mouth corners drop hard, the middle of the mouth stays put → the smile bends into a frown
     const droopCentres = [
-      { p: apply(this.T, face.cheekL), w: 1, s: 46 },
-      { p: apply(this.T, face.cheekR), w: 1, s: 46 },
-      { p: apply(this.T, A.mouthL), w: 1.3, s: 34 },
-      { p: apply(this.T, A.mouthR), w: 1.3, s: 34 },
+      { p: apply(this.T, face.cheekL), w: 0.7, s: 44 },
+      { p: apply(this.T, face.cheekR), w: 0.7, s: 44 },
+      { p: apply(this.T, A.mouthL), w: 1.7, s: 24 },
+      { p: apply(this.T, A.mouthR), w: 1.7, s: 24 },
+      { p: apply(this.T, A.mouth), w: -1.2, s: 18 },
     ];
     for (let i = 0; i < n; i++) {
       const q = apply(this.T, { x: crop.x + uvs[i * 2] * crop.w, y: crop.y + uvs[i * 2 + 1] * crop.h });
@@ -60,7 +62,7 @@ export class PhotoFace {
         const d2 = (q.x - c.p.x) ** 2 + (q.y - c.p.y) ** 2;
         w += c.w * Math.exp(-d2 / (2 * c.s * c.s));
       }
-      this.droopW[i] = Math.min(1.3, w);
+      this.droopW[i] = Math.max(-0.2, Math.min(1.7, w));
     }
     this.mesh.geometry.positions = new Float32Array(this.base);
 
