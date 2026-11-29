@@ -115,9 +115,9 @@ export function anchorsFromCircle(cx: number, cy: number, r: number): Anchors {
 
 /** Where the photo's eyes and mouth land on Kevin's head (head-local units, head radius 190). */
 export const HEAD_TARGET = {
-  eyeL: { x: -57, y: -14 },
-  eyeR: { x: 57, y: -14 },
-  mouth: { x: 0, y: 116 },
+  eyeL: { x: -57, y: -26 },
+  eyeR: { x: 57, y: -26 },
+  mouth: { x: 0, y: 104 },
 };
 
 /** Max stretch we allow when straightening a turned face. */
