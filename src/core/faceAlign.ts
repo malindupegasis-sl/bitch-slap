@@ -72,9 +72,9 @@ export function anchorsFromLandmarks(lm: readonly Pt[], w: number, h: number): A
 
 /** A standard face layout inside a manual crop circle (no landmarks available). */
 export function anchorsFromCircle(cx: number, cy: number, r: number): Anchors {
-  // same proportions as HEAD_TARGET (eye gap : eye→mouth = 100 : 114)
+  // same proportions as HEAD_TARGET (eye gap : eye→mouth = 114 : 130)
   const eyeL = { x: cx - r * 0.3, y: cy - r * 0.15 };
-  const eyeR = { x: cx + r * 0.3, y: cy - r * 0.15 };
+  const eyeR = { x: cx + r * 0.3, y: cy - r * 0.15 }; // mouth y: -0.15 + 0.6 × 130/114
   return {
     eyeL, eyeR,
     mouth: { x: cx, y: cy + r * 0.534 },
@@ -87,9 +87,9 @@ export function anchorsFromCircle(cx: number, cy: number, r: number): Anchors {
 
 /** Where the photo's eyes and mouth land on Kevin's head (head-local units, head radius 190). */
 export const HEAD_TARGET = {
-  eyeL: { x: -50, y: -8 },
-  eyeR: { x: 50, y: -8 },
-  mouth: { x: 0, y: 106 },
+  eyeL: { x: -57, y: -14 },
+  eyeR: { x: 57, y: -14 },
+  mouth: { x: 0, y: 116 },
 };
 
 export function alignToHead(a: Anchors): Similarity {

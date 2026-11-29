@@ -11,6 +11,9 @@ import { watchVisibility } from './platform/visibility';
 import { setupInput, lockPageGestures } from './platform/input';
 import { DrawCallCounter, debugOverlay } from './platform/debug';
 import type { SlapState } from './core/types';
+import { PhotoFlow, type FaceInfo, type Screen } from './privacy/flow';
+import { isReady as detectorReady } from './privacy/detector';
+import type { Circle } from './core/crop';
 
 declare global {
   interface Window {
@@ -25,6 +28,11 @@ declare global {
       resetDrawCalls: () => void;
       audioState: () => string;
       running: () => boolean;
+      screen: () => Screen;
+      face: () => FaceInfo;
+      cropCircle: () => Circle;
+      setCropCircle: (c: Circle) => void;
+      detectorReady: () => boolean;
     };
   }
 }
@@ -59,18 +67,26 @@ async function boot() {
   // runs after Pixi's render (LOW) — closes the draw-call frame
   app.ticker.add(() => counter.endFrame(), undefined, UPDATE_PRIORITY.UTILITY);
 
+  const flow = new PhotoFlow({
+    setFace: (f) => game.kevin.setFace(f),
+    onScreen: () => {
+      // re-layout: the button bar appears/disappears with the play screen
+      requestAnimationFrame(() => doLayout(stageEl.clientWidth, stageEl.clientHeight));
+    },
+  });
+
   const buttons = setupInput(
     controlsEl,
-    (slot) => { const s = slapInSlot(slot); if (s) game.press(s.id); },
+    (slot) => { if (flow.screen !== 'play') return; const s = slapInSlot(slot); if (s) game.press(s.id); },
     () => audio.unlock(),
   );
 
-  const doLayout = (w: number, h: number) => {
+  function doLayout(w: number, h: number) {
     app.renderer.resize(w, h);
     const portrait = h >= w;
-    const bar = portrait ? (controlsEl.getBoundingClientRect().height || 120) : 0;
+    const bar = portrait ? (controlsEl.getBoundingClientRect().height || 116) : 0;
     game.layout({ width: w, height: h, portrait, bottomInset: bar });
-  };
+  }
   watchViewport(stageEl, doLayout);
   void buttons;
 
@@ -91,6 +107,11 @@ async function boot() {
     resetDrawCalls: () => counter.resetMax(),
     audioState: () => audio.state,
     running: () => app.ticker.started,
+    screen: () => flow.screen,
+    face: () => flow.faceInfo(),
+    cropCircle: () => flow.cropCircle(),
+    setCropCircle: (c) => flow.setCropCircle(c),
+    detectorReady,
   };
 }
 

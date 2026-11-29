@@ -24,6 +24,47 @@
     <div id="stage"></div>
     <div id="logo" aria-hidden="true">BITCH<br />SLAP</div>
     <div id="controls" role="group" aria-label="Slaps"></div>
+
+    <!-- play HUD -->
+    <div id="hud">
+      <div id="hud-faces" role="group" aria-label="Faces in the photo" hidden></div>
+      <button type="button" id="btn-adjust" class="hud-btn" hidden aria-label="Adjust face">✂️</button>
+      <button type="button" id="btn-newface" class="hud-btn">New face</button>
+    </div>
+
+    <!-- start -->
+    <section id="screen-start" class="screen" aria-labelledby="start-title">
+      <div class="panel">
+        <h1 id="start-title">Who are we slapping today?</h1>
+        <button type="button" id="btn-upload" class="big-btn">📸 Upload a photo</button>
+        <button type="button" id="btn-skip" class="link-btn">Skip, slap Kevin</button>
+        <p class="fine">Your photo stays on this phone. Nothing is uploaded or saved.</p>
+      </div>
+      <!-- no `capture` attribute: iPhone offers both the camera and the photo library -->
+      <input type="file" id="photo-input" accept="image/*" hidden />
+    </section>
+
+    <!-- busy -->
+    <section id="screen-busy" class="screen" aria-live="polite">
+      <div class="panel small">
+        <div class="spinner" aria-hidden="true"></div>
+        <p id="busy-text">Warming up the slap…</p>
+      </div>
+    </section>
+
+    <!-- manual crop -->
+    <section id="screen-crop" class="screen">
+      <div class="crop-wrap">
+        <p id="crop-msg">Drag and pinch the circle to fit the face.</p>
+        <div class="crop-stage"><canvas id="crop-canvas"></canvas></div>
+        <div class="crop-actions">
+          <button type="button" id="btn-crop-back" class="link-btn">Back</button>
+          <button type="button" id="btn-crop-use" class="big-btn">Slap this face</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="toast" role="status" hidden></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

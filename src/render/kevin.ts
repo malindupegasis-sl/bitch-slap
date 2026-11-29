@@ -1,5 +1,8 @@
 import { Container, Sprite } from 'pixi.js';
-import { bake, sprite, setBaked, toyGradient, roundRect, type Baked } from './bake';
+import { bake, sprite, setBaked, toyGradient, roundRect, destroyBaked, type Baked } from './bake';
+import { PhotoFace } from './photoFace';
+import { skinShades, toCss } from '../core/skin';
+import type { PreparedFace } from '../privacy/types';
 import { Spring, SpringStepper } from '../core/spring';
 import type { Expression, HeadReactionPreset } from '../core/types';
 
@@ -12,7 +15,10 @@ const RES = 1.6; // px per world unit for character parts
 export const HEAD_R = 190;
 const NECK_Y = 176;
 
-const SKIN_L = '#ffe0c4', SKIN = '#f2bd94', SKIN_D = '#c98762';
+/** Skin palette: Kevin's default, or derived from a photo's sampled cheek colour. */
+export interface SkinPalette { light: string; mid: string; dark: string }
+export const KEVIN_SKIN: SkinPalette = { light: '#ffe0c4', mid: '#f2bd94', dark: '#c98762' };
+const SKIN = KEVIN_SKIN.mid;
 const HAIR = '#3a2418', HAIR_L = '#6b4530';
 const SUIT = '#20b0a6', SUIT_L = '#5fe0d2', SUIT_D = '#137a73';
 
@@ -34,7 +40,8 @@ const EXPRESSIONS: Record<Expression, ExpressionDef> = {
   shocked: { eyes: 'wide', mouth: 'ow', browL: { y: -112, rot: -0.1 }, browR: { y: -112, rot: 0.1 } },
 };
 
-function drawHead(ctx: CanvasRenderingContext2D) {
+function drawHeadBase(ctx: CanvasRenderingContext2D, pal: SkinPalette, withFace: boolean) {
+  const SKIN_L = pal.light, SKIN = pal.mid, SKIN_D = pal.dark;
   const R = HEAD_R;
   // ears
   for (const sx of [-1, 1]) {
@@ -46,7 +53,8 @@ function drawHead(ctx: CanvasRenderingContext2D) {
   // head
   ctx.fillStyle = toyGradient(ctx, 0, 0, R, SKIN_L, SKIN, SKIN_D);
   ctx.beginPath(); ctx.ellipse(0, 0, R, R * 1.02, 0, 0, Math.PI * 2); ctx.fill();
-  // stubble on the jaw
+  if (withFace) {
+  // stubble on the jaw (Kevin only)
   ctx.save();
   ctx.beginPath(); ctx.ellipse(0, 0, R, R * 1.02, 0, 0, Math.PI * 2); ctx.clip();
   const sg = ctx.createRadialGradient(0, 120, 20, 0, 140, 170);
@@ -63,6 +71,16 @@ function drawHead(ctx: CanvasRenderingContext2D) {
     ctx.beginPath(); ctx.arc(sx * 112, 58, 50, 0, Math.PI * 2); ctx.fill();
   }
   ctx.restore();
+    // nose
+    ctx.fillStyle = toyGradient(ctx, 4, 34, 34, SKIN_L, SKIN, SKIN_D);
+    ctx.beginPath(); ctx.ellipse(4, 34, 30, 26, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+    ctx.beginPath(); ctx.ellipse(-6, 24, 9, 6, -0.4, 0, Math.PI * 2); ctx.fill();
+  }
+}
+
+/** The quiff sits on its own layer so it can go over a photo face. */
+function drawHair(ctx: CanvasRenderingContext2D) {
   // hair: slicked-back quiff, a bit too much product
   const hg = ctx.createLinearGradient(-120, -230, 120, -120);
   hg.addColorStop(0, HAIR_L); hg.addColorStop(0.5, HAIR); hg.addColorStop(1, '#22140c');
@@ -88,11 +106,6 @@ function drawHead(ctx: CanvasRenderingContext2D) {
   ctx.strokeStyle = 'rgba(255,230,200,0.35)';
   ctx.lineWidth = 7; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(-110, -190); ctx.quadraticCurveTo(-40, -225, 40, -222); ctx.stroke();
-  // nose
-  ctx.fillStyle = toyGradient(ctx, 4, 34, 34, SKIN_L, SKIN, SKIN_D);
-  ctx.beginPath(); ctx.ellipse(4, 34, 30, 26, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,0.5)';
-  ctx.beginPath(); ctx.ellipse(-6, 24, 9, 6, -0.4, 0, Math.PI * 2); ctx.fill();
 }
 
 function drawEye(kind: EyeKind) {
@@ -191,7 +204,8 @@ function drawCheekMark(ctx: CanvasRenderingContext2D) {
   }
 }
 
-function drawBody(ctx: CanvasRenderingContext2D) {
+function drawBody(ctx: CanvasRenderingContext2D, pal: SkinPalette) {
+  const SKIN_L = pal.light, SKIN = pal.mid, SKIN_D = pal.dark;
   // shadow on the mat
   const sh = ctx.createRadialGradient(0, 610, 10, 0, 610, 200);
   sh.addColorStop(0, 'rgba(20,20,50,0.35)'); sh.addColorStop(1, 'rgba(20,20,50,0)');
@@ -258,6 +272,22 @@ function drawBody(ctx: CanvasRenderingContext2D) {
   }
 }
 
+/** Photo-face eyelid, in the sampled skin colour, with a lash line. Origin = eye centre. */
+function drawLid(pal: SkinPalette) {
+  return (ctx: CanvasRenderingContext2D) => {
+    const g = ctx.createLinearGradient(0, -30, 0, 30);
+    g.addColorStop(0, pal.light); g.addColorStop(0.6, pal.mid); g.addColorStop(1, pal.dark);
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.ellipse(0, 0, 50, 30, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(40,22,16,0.85)'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-40, 6); ctx.quadraticCurveTo(0, 22, 40, 6); ctx.stroke();
+  };
+}
+
+const HEAD_B = { x: -260, y: -310, w: 520, h: 560 };
+const BODY_B = { x: -240, y: -20, w: 480, h: 680 };
+const CHEEK_DEFAULT = { x: 118, y: 60 };
+
 export class Kevin {
   readonly view = new Container();
   private body: Sprite;
@@ -274,6 +304,14 @@ export class Kevin {
 
   private eyes: Record<EyeKind, Baked>;
   private mouths: Record<MouthKind, Baked>;
+  private headBase: Sprite;
+  private hair: Sprite;
+  private photoLayer = new Container();
+  private photo: PhotoFace | null = null;
+  /** Kevin's own head/body bakes, kept so returning from a photo is instant. */
+  private kevinHead: Baked;
+  private kevinBody: Baked;
+  private photoBakes: Baked[] = [];
 
   // spring-driven head
   readonly offX = new Spring(0);
@@ -290,9 +328,9 @@ export class Kevin {
   private slowBlinkAt = -1;
   private browTwitchAt = 4;
   private cheekFade = 0;
+  private droopAmount = 0;
 
   constructor() {
-    const headB = { x: -260, y: -310, w: 520, h: 560 };
     const eyeB = { x: -44, y: -40, w: 88, h: 80 };
     this.eyes = {
       smug: bake(eyeB, RES, drawEye('smug')),
@@ -309,10 +347,13 @@ export class Kevin {
     };
     const brow = bake({ x: -42, y: -12, w: 84, h: 24 }, RES, drawBrow);
 
-    this.body = sprite(bake({ x: -240, y: -20, w: 480, h: 680 }, 1.2, drawBody));
+    this.kevinBody = bake(BODY_B, 1.2, (c) => drawBody(c, KEVIN_SKIN));
+    this.body = sprite(this.kevinBody);
     this.body.position.set(0, NECK_Y - 20);
 
-    const head = sprite(bake(headB, RES, drawHead));
+    this.kevinHead = bake(HEAD_B, RES, (c) => drawHeadBase(c, KEVIN_SKIN, true));
+    this.headBase = sprite(this.kevinHead);
+    this.hair = sprite(bake(HEAD_B, RES, drawHair));
     this.eyeL = sprite(this.eyes.smug);
     this.eyeR = sprite(this.eyes.smug);
     this.eyeL.position.set(-70, -22);
@@ -324,10 +365,10 @@ export class Kevin {
     this.mouth = sprite(this.mouths.smirk);
     this.mouth.position.set(8, 98);
     this.cheekMark = sprite(bake({ x: -70, y: -90, w: 140, h: 170 }, 1, drawCheekMark));
-    this.cheekMark.position.set(118, 60);
+    this.cheekMark.position.set(CHEEK_DEFAULT.x, CHEEK_DEFAULT.y);
     this.cheekMark.alpha = 0;
 
-    this.headSquash.addChild(head, this.cheekMark, this.eyeL, this.eyeR, this.browL, this.browR, this.mouth);
+    this.headSquash.addChild(this.headBase, this.photoLayer, this.cheekMark, this.eyeL, this.eyeR, this.browL, this.browR, this.mouth, this.hair);
     this.headSquash.y = -NECK_Y;
     this.headPivot.y = NECK_Y;
     this.headPivot.addChild(this.headSquash);
@@ -349,8 +390,40 @@ export class Kevin {
     this.slowBlinkAt = p.slowBlinkAtMs != null ? this.t + p.slowBlinkAtMs / 1000 : -1;
     this.cheekMark.alpha = Math.max(this.cheekMark.alpha, p.cheekMark);
     this.cheekFade = p.cheekMark > 0 ? 2.5 : 0;
+    this.photo?.hit(p.photo, strength);
+    this.droopAmount = p.photo?.droop ?? 0;
     this.applyExpression();
   }
+
+  /** Put a photo face on Kevin (or null to go back to Kevin). Re-tints head, ears, neck and hands. */
+  setFace(face: PreparedFace | null): void {
+    this.photo?.destroy();
+    this.photo = null;
+    for (const b of this.photoBakes) destroyBaked(b);
+    this.photoBakes = [];
+    if (!face) {
+      setBaked(this.headBase, this.kevinHead);
+      setBaked(this.body, this.kevinBody);
+      this.cheekMark.position.set(CHEEK_DEFAULT.x, CHEEK_DEFAULT.y);
+      for (const f of [this.eyeL, this.eyeR, this.browL, this.browR, this.mouth]) f.visible = true;
+      this.applyExpression();
+      return;
+    }
+    const sh = skinShades(face.skin);
+    const pal: SkinPalette = { light: toCss(sh.light), mid: toCss(sh.mid), dark: toCss(sh.dark) };
+    const head = bake(HEAD_B, RES, (c) => drawHeadBase(c, pal, false));
+    const body = bake(BODY_B, 1.2, (c) => drawBody(c, pal));
+    const lid = bake({ x: -56, y: -36, w: 112, h: 72 }, RES, drawLid(pal));
+    this.photoBakes = [head, body, lid];
+    setBaked(this.headBase, head);
+    setBaked(this.body, body);
+    this.photo = new PhotoFace(face, lid);
+    this.photoLayer.addChild(this.photo.view);
+    this.cheekMark.position.set(this.photo.impact.x, this.photo.impact.y);
+    for (const f of [this.eyeL, this.eyeR, this.browL, this.browR, this.mouth]) f.visible = false;
+  }
+
+  get hasPhoto(): boolean { return this.photo !== null; }
 
   /** dt in seconds. `frozen` during hit-stop: nothing moves. */
   update(dt: number, frozen: boolean): void {
@@ -371,6 +444,11 @@ export class Kevin {
       this.nextBlink = this.t + 2.2 + Math.random() * 3.2;
     }
     this.applyExpression();
+    if (this.photo) {
+      const blinkLeft = this.blinkUntil - this.t;
+      const closed = blinkLeft > 0 ? 1 : 0;
+      this.photo.update(dt, closed, this.expression === 'disappointed' ? this.droopAmount : 0);
+    }
 
     // smug brow twitch now and then
     let twitch = 0;
