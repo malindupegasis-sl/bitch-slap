@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { fitWithin, MAX_PHOTO_SIDE } from '../../src/core/downscale';
 import { faceBox, orderFaces, largestFace, type Pt } from '../../src/core/faceChoice';
 import { cropLimits, clampCircle, dragCircle, scaleCircle, initialCircle } from '../../src/core/crop';
-import { fitSimilarity, apply, alignToHead, anchorsFromCircle, HEAD_TARGET } from '../../src/core/faceAlign';
+import { fitSimilarity, fitAffine3, anisotropy, apply, alignToHead, anchorsFromCircle, HEAD_TARGET, MAX_ANISOTROPY } from '../../src/core/faceAlign';
 import { sampleSkin, skinShades, type RGB } from '../../src/core/skin';
 import { toonify, lumaRange } from '../../src/core/toon';
 
@@ -91,11 +91,30 @@ describe('crop limits', () => {
 
 describe('face alignment', () => {
   it('recovers a known similarity transform', () => {
-    const T = { a: 2 * Math.cos(0.3), b: 2 * Math.sin(0.3), tx: 10, ty: -5 };
+    const a = 2 * Math.cos(0.3), b = 2 * Math.sin(0.3);
+    const T = { a, b, c: -b, d: a, tx: 10, ty: -5 };
     const src = [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 3, y: 8 }];
     const dst = src.map((p) => apply(T, p));
     const F = fitSimilarity(src, dst);
     for (const k of ['a', 'b', 'tx', 'ty'] as const) expect(F[k]).toBeCloseTo(T[k], 6);
+  });
+  it('affine through three points is exact; collinear points → null', () => {
+    const src = [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 5, y: 9 }];
+    const dst = [{ x: 1, y: 2 }, { x: 30, y: 5 }, { x: 12, y: 40 }];
+    const A = fitAffine3(src, dst)!;
+    src.forEach((p, i) => { const q = apply(A, p); expect(q.x).toBeCloseTo(dst[i].x, 6); expect(q.y).toBeCloseTo(dst[i].y, 6); });
+    expect(fitAffine3([{ x: 0, y: 0 }, { x: 1, y: 1 }, { x: 2, y: 2 }], dst)).toBeNull();
+  });
+  it('straightens a turned face but caps the stretch', () => {
+    // a 3/4 view: eyes squeezed horizontally
+    const turned = { ...anchorsFromCircle(300, 300, 100) };
+    turned.eyeL = { x: 285, y: 285 }; turned.eyeR = { x: 320, y: 285 }; turned.mouth = { x: 302, y: 353 };
+    const T = alignToHead(turned);
+    expect(anisotropy(T)).toBeLessThanOrEqual(MAX_ANISOTROPY + 1e-6);
+    // eyes end up wider apart than a similarity would put them
+    const S = fitSimilarity([turned.eyeL, turned.eyeR, turned.mouth], [HEAD_TARGET.eyeL, HEAD_TARGET.eyeR, HEAD_TARGET.mouth]);
+    const gap = (M: typeof T) => apply(M, turned.eyeR).x - apply(M, turned.eyeL).x;
+    expect(gap(T)).toBeGreaterThan(gap(S));
   });
   it('maps a manual crop layout onto the head targets', () => {
     const T = alignToHead(anchorsFromCircle(300, 300, 100));

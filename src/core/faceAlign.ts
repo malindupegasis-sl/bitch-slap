@@ -1,10 +1,12 @@
 import type { Pt } from './faceChoice';
 
-/** 2D similarity transform: p' = s·R(θ)·p + t, stored as [a, b, tx, ty] with a = s·cosθ, b = s·sinθ. */
-export interface Similarity { a: number; b: number; tx: number; ty: number }
+/** 2D affine transform: x' = a·x + c·y + tx, y' = b·x + d·y + ty. A similarity has c = −b, d = a. */
+export interface Affine { a: number; b: number; c: number; d: number; tx: number; ty: number }
+/** Kept for readability where only rotation + uniform scale is meant. */
+export type Similarity = Affine;
 
-export function apply(T: Similarity, p: Pt): Pt {
-  return { x: T.a * p.x - T.b * p.y + T.tx, y: T.b * p.x + T.a * p.y + T.ty };
+export function apply(T: Affine, p: Pt): Pt {
+  return { x: T.a * p.x + T.c * p.y + T.tx, y: T.b * p.x + T.d * p.y + T.ty };
 }
 
 /** Least-squares similarity mapping src points onto dst points (needs ≥ 2 distinct points). */
@@ -21,13 +23,39 @@ export function fitSimilarity(src: readonly Pt[], dst: readonly Pt[]): Similarit
     num2 += px * qy - py * qx;
     den += px * px + py * py;
   }
-  if (den < 1e-9) return { a: 1, b: 0, tx: dx - sx, ty: dy - sy };
+  if (den < 1e-9) return { a: 1, b: 0, c: 0, d: 1, tx: dx - sx, ty: dy - sy };
   const a = num1 / den, b = num2 / den;
-  return { a, b, tx: dx - (a * sx - b * sy), ty: dy - (b * sx + a * sy) };
+  return { a, b, c: -b, d: a, tx: dx - (a * sx - b * sy), ty: dy - (b * sx + a * sy) };
 }
 
-export const scaleOf = (T: Similarity) => Math.hypot(T.a, T.b);
-export const angleOf = (T: Similarity) => Math.atan2(T.b, T.a);
+/** Exact affine through three point pairs; null if the source points are (nearly) collinear. */
+export function fitAffine3(src: readonly Pt[], dst: readonly Pt[]): Affine | null {
+  const [p0, p1, p2] = src, [q0, q1, q2] = dst;
+  const ux = p1.x - p0.x, uy = p1.y - p0.y, vx = p2.x - p0.x, vy = p2.y - p0.y;
+  const det = ux * vy - uy * vx;
+  if (Math.abs(det) < 1e-6 * (ux * ux + uy * uy + vx * vx + vy * vy)) return null;
+  const Ux = q1.x - q0.x, Uy = q1.y - q0.y, Vx = q2.x - q0.x, Vy = q2.y - q0.y;
+  const a = (Ux * vy - Vx * uy) / det, c = (Vx * ux - Ux * vx) / det;
+  const b = (Uy * vy - Vy * uy) / det, d = (Vy * ux - Uy * vx) / det;
+  return { a, b, c, d, tx: q0.x - (a * p0.x + c * p0.y), ty: q0.y - (b * p0.x + d * p0.y) };
+}
+
+/** Ratio of the largest to smallest stretch (1 = no distortion). */
+export function anisotropy(T: Affine): number {
+  const e = (T.a * T.a + T.b * T.b + T.c * T.c + T.d * T.d) / 2;
+  const det = Math.abs(T.a * T.d - T.b * T.c);
+  const disc = Math.sqrt(Math.max(0, e * e - det * det));
+  const s1 = Math.sqrt(e + disc), s2 = Math.sqrt(Math.max(1e-12, e - disc));
+  return s1 / s2;
+}
+
+const mix = (S: Affine, A: Affine, t: number): Affine => ({
+  a: S.a + (A.a - S.a) * t, b: S.b + (A.b - S.b) * t, c: S.c + (A.c - S.c) * t,
+  d: S.d + (A.d - S.d) * t, tx: S.tx + (A.tx - S.tx) * t, ty: S.ty + (A.ty - S.ty) * t,
+});
+
+export const scaleOf = (T: Affine) => Math.sqrt(Math.abs(T.a * T.d - T.b * T.c));
+export const angleOf = (T: Affine) => Math.atan2(T.b, T.a);
 
 /**
  * MediaPipe Face Mesh landmark indices we use. "L"/"R" are as seen in the image
@@ -92,6 +120,21 @@ export const HEAD_TARGET = {
   mouth: { x: 0, y: 116 },
 };
 
-export function alignToHead(a: Anchors): Similarity {
-  return fitSimilarity([a.eyeL, a.eyeR, a.mouth], [HEAD_TARGET.eyeL, HEAD_TARGET.eyeR, HEAD_TARGET.mouth]);
+/** Max stretch we allow when straightening a turned face. */
+export const MAX_ANISOTROPY = 1.6;
+
+/**
+ * Map the photo onto the head. An exact affine through eyes + mouth straightens turned (side-angle)
+ * faces; if that would distort more than MAX_ANISOTROPY, back off towards a plain similarity.
+ */
+export function alignToHead(a: Anchors): Affine {
+  const src = [a.eyeL, a.eyeR, a.mouth];
+  const dst = [HEAD_TARGET.eyeL, HEAD_TARGET.eyeR, HEAD_TARGET.mouth];
+  const S = fitSimilarity(src, dst);
+  const A = fitAffine3(src, dst);
+  if (!A) return S;
+  if (anisotropy(A) <= MAX_ANISOTROPY) return A;
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 20; i++) { const m = (lo + hi) / 2; if (anisotropy(mix(S, A, m)) <= MAX_ANISOTROPY) lo = m; else hi = m; }
+  return mix(S, A, lo);
 }
