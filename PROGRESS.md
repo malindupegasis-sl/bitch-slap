@@ -26,3 +26,19 @@ Notes for the next session:
 - Locally, WebKit lives in /home/user/pw-webkit (not committed); CI installs it itself.
 
 # Phase 1 status: DONE. Waiting for the user's phone test before Phase 2.
+
+
+# PROGRESS — Phase 2 (photo upload + face mapping)
+
+Branch: `claude/phase-2`
+
+- [ ] Test fixtures: PD/CC0 portraits (NASA etc.), light→dark skin, group, side angle, no-face; tests/fixtures/LICENSES.md
+- [ ] MediaPipe wasm + face_landmarker.task in public/mediapipe/ with licence; loader works under CSP
+- [ ] core: downscale, faceChoice, crop limits, faceAlign, skin (median, highlights/shadows rejected) + unit tests
+- [ ] privacy: photo pick/decode/downscale, lazy detector (load on Upload tap), face prep (crop, toon pass that keeps dark skin rich, feather), memory-only
+- [ ] UI: start screen (Upload / Skip), "warming up the slap…" loader, face picker for groups, manual crop (drag/pinch/wheel), New face button
+- [ ] render: photo face MeshPlane (batched), Kevin re-tinted head/ears/neck/hands, quiff layer above face
+- [ ] Wet Lettuce on photo: cheek ripple from impact, droop, slow-blink overlay at eye landmarks
+- [ ] Playwright: upload → face → slap, group switch, manual crop, Skip, New face, no requests after photo, no storage, draw calls
+- [ ] Screenshots sent (front light, front dark, group+switcher, side angle, manual crop; rest + contact) — wait for OK
+- [ ] PR, CI green, merge, deploy, e2e:live
